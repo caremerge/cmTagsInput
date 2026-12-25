@@ -934,6 +934,49 @@ describe('cmAutoComplete directive', function() {
             expect(getSuggestionText(2)).toBe('Item &amp;3');
         });
 
+        it('encodes HTML characters in suggestions list when the option is false', function() {
+            // Arrange
+            compile('highlight-matched-text="false"');
+
+            // Act
+            loadSuggestions([
+                { text: '<Item 1>' },
+                { text: 'Item <2>' },
+                { text: 'Item &3' }
+            ]);
+
+            // Assert
+            expect(getSuggestionText(0)).toBe('&lt;Item 1&gt;');
+            expect(getSuggestionText(1)).toBe('Item &lt;2&gt;');
+            expect(getSuggestionText(2)).toBe('Item &amp;3');
+        });
+
+        it('renders markup in suggestions as text when the option is false', function() {
+            // Arrange
+            var label = '<img src="x" onerror="alert(1)">';
+            compile('highlight-matched-text="false"', 'display-property="name"');
+
+            // Act
+            loadSuggestions([{ name: label, text: 'id-1' }], 'img');
+
+            // Assert
+            expect(getSuggestion(0).find('img').length).toBe(0);
+            expect(getSuggestion(0).text().trim()).toBe(label);
+        });
+
+        it('renders markup in suggestions as text when the option is true', function() {
+            // Arrange
+            var label = '<img src="x" onerror="alert(1)">';
+            compile('highlight-matched-text="true"');
+
+            // Act
+            loadSuggestions([{ text: label }], 'img');
+
+            // Assert
+            expect(getSuggestion(0).find('img').length).toBe(0);
+            expect(getSuggestion(0).text().trim()).toBe(label);
+        });
+
         it('highlights encoded HTML characters in suggestions list', function() {
             // Arrange
             compile('highlight-matched-text="true"', 'min-length="1"');
