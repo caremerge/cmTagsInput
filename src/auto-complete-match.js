@@ -27,6 +27,8 @@ tagsInput.directive('cmTiAutocompleteMatch', function($sce, cmTiUtil) {
             scope.$highlight = function(text) {
                 if (options.highlightMatchedText) {
                     text = cmTiUtil.safeHighlight(text, autoComplete.getQuery());
+                } else {
+                    text = cmTiUtil.encodeHTML(text);
                 }
                 return $sce.trustAsHtml(text);
             };
